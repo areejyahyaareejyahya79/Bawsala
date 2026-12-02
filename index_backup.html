@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>بوصلة – اكتشف مسارك</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 24px 16px;
+      font-family: Tahoma, Arial, sans-serif;
+      background: #f4f6fa;
+      color: #202b3c;
+      line-height: 1.8;
+    }
+
+    .container {
+      max-width: 850px;
+      margin: auto;
+    }
+
+    header {
+      text-align: center;
+      padding: 30px 15px;
+      background: #243b60;
+      color: white;
+      border-radius: 16px;
+      margin-bottom: 25px;
+    }
+
+    header h1 {
+      margin: 0 0 8px;
+      font-size: 30px;
+    }
+
+    header p {
+      margin: 0;
+      color: #e0e8f4;
+    }
+
+    .intro, .question-card, .results {
+      background: white;
+      border-radius: 12px;
+      padding: 22px;
+      margin-bottom: 18px;
+      box-shadow: 0 3px 12px rgba(0,0,0,0.05);
+    }
+
+    .progress-area {
+      margin: 20px 0;
+    }
+
+    .progress-info {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      font-size: 14px;
+    }
+
+    .progress-track {
+      height: 9px;
+      background: #e5eaf1;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: #3b82a0;
+      transition: width 0.2s;
+    }
+
+    .section-title {
+      color: #243b60;
+      margin: 28px 0 14px;
+      font-size: 21px;
+    }
+
+    .question-card h3 {
+      font-size: 16px;
+      margin: 0 0 15px;
+      font-weight: 600;
+    }
+
+    .question-number {
+      color: #3b82a0;
+      font-weight: bold;
+      margin-left: 5px;
+    }
+
+    .options {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 9px;
+    }
+
+    .option {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px solid #e0e5ec;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .option:hover {
+      background: #f1f6fa;
+      border-color: #7c9eb8;
+    }
+
+    .option:has(input:checked) {
+      background: #edf4f8;
+      border-color: #3b82a0;
+    }
+
+    .option input {
+      accent-color: #315e80;
+      width: 17px;
+      height: 17px;
+    }
+
+    button {
+      border: none;
+      border-radius: 9px;
+      padding: 13px 25px;
+      font-size: 16px;
+      font-family: inherit;
+      cursor: pointer;
+      background: #243b60;
+      color: white;
+    }
+
+    button:hover {
+      background: #34547f;
+    }
+
+    button:disabled {
+      background: #9aa7b7;
+      cursor: not-allowed;
+    }
+
+    .submit-area {
+      text-align: center;
+      margin: 28px 0;
+    }
+
+    .message {
+      text-align: center;
+      color: #a13b35;
+      margin-top: 12px;
+      font-size: 14px;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .results h2 {
+      color: #243b60;
+      text-align: center;
+    }
+
+    .top-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      margin: 20px 0;
+    }
+
+    /* بطاقات الميول القابلة للقلب */
+
+    .flip-card {
+      background: transparent;
+      border: none;
+      padding: 0;
+      width: 100%;
+      height: 175px;
+      perspective: 1000px;
+      color: #202b3c;
+    }
+
+    .flip-card:hover {
+      background: transparent;
+    }
+
+    .flip-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.6s;
+      transform-style: preserve-3d;
+    }
+
+    .flip-card.flipped .flip-inner {
+      transform: rotateY(180deg);
+    }
+
+    .flip-face {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 15px;
+      border: 1px solid #d6e3ed;
+      border-radius: 12px;
+      background: #edf4f8;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+
+    .flip-front strong {
+      font-size: 30px;
+      color: #243b60;
+    }
+
+    .flip-front span {
+      font-weight: bold;
+      font-size: 17px;
+    }
+
+    .flip-front small,
+    .flip-back small {
+      color: #52677e;
+    }
+
+    .flip-back {
+      transform: rotateY(180deg);
+      background: #243b60;
+      color: white;
+    }
+
+    .flip-back strong {
+      font-size: 25px;
+    }
+
+    .flip-back small {
+      color: #e0e8f4;
+    }
+
+    .flip-card:focus-visible {
+      outline: 3px solid #3b82a0;
+      outline-offset: 4px;
+    }
+
+    /* درجات الميول الستة */
+
+    .score-row {
+      margin: 17px 0;
+    }
+
+    .score-heading {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+
+    .score-track {
+      height: 12px;
+      background: #e8edf2;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .score-fill {
+      height: 100%;
+      background: #3b82a0;
+      border-radius: 10px;
+    }
+
+    .disclaimer {
+      background: #f5f6f8;
+      padding: 15px;
+      border-radius: 8px;
+      font-size: 13px;
+      margin-top: 25px;
+    }
+
+    .restart {
+      display: block;
+      margin: 22px auto 0;
+      background: #52677e;
+    }
+
+    @media (max-width: 600px) {
+      body {
+        padding: 12px 9px;
+      }
+
+      header h1 {
+        font-size: 25px;
+      }
+
+      .intro, .question-card, .results {
+        padding: 16px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+
+    <header>
+      <h1>بوصلة – اكتشف مسارك</h1>
+      <p>رحلتك لفهم ميولك واستكشاف مسارك الجامعي</p>
+    </header>
+
+    <section class="intro">
+      <h2>استبيان الميول المهنية</h2>
+
+      <p>
+        أمامك 30 نشاطًا. اقرأ كل نشاط وحدد مدى رغبتك في القيام به،
+        وفقًا لاهتماماتك الحقيقية، وليس وفقًا لمهاراتك أو قدرتك على تنفيذه.
+      </p>
+
+      <p>لا توجد إجابات صحيحة أو خاطئة. أجب بصدق.</p>
+
+      <div class="progress-area">
+        <div class="progress-info">
+          <span>تقدم الإجابة</span>
+          <span id="progressText">0 من 30</span>
+        </div>
+
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+      </div>
+    </section>
+
+    <main id="questionsContainer"></main>
+
+    <div class="submit-area">
+      <button id="submitButton" disabled>
+        عرض نتائجي
+      </button>
+
+      <p id="message" class="message">
+        أجيبي عن الأسئلة الثلاثين للانتقال إلى النتائج.
+      </p>
+    </div>
+
+    <section id="results" class="results hidden">
+
+      <h2>نتائج بوصلة</h2>
+
+      <p style="text-align:center">
+        هذه أبرز الميول التي ظهرت من إجاباتك:
+      </p>
+
+      <h3 class="section-title">أبرز ميولك</h3>
+
+      <p style="text-align:center; font-size:13px; color:#52677e">
+        اضغطي على كل بطاقة لاكتشاف درجتك.
+      </p>
+
+      <div id="topInterests" class="top-list"></div>
+
+      <h3 class="section-title">درجات الميول الستة</h3>
+
+      <p>تُعرض درجاتك من 20 لكل نوع.</p>
+
+      <div id="allScores"></div>
+
+      <div class="disclaimer">
+        نتائج بوصلة استكشافية وإرشادية، وليست اختبارًا تشخيصيًا أو
+        حكمًا نهائيًا على قدرات الطالبة أو التخصص الأنسب لها.
+        وهي نقطة بداية تساعدها على فهم ميولها واستكشاف خياراتها الجامعية.
+      </div>
+
+      <button id="restartButton" class="restart">
+        إعادة الاستبيان
+      </button>
+
+    </section>
+
+  </div>
+
+  <script type="module">
+
+    import {
+      interestTypes,
+      answerOptions,
+      questions,
+      calculateResults
+    } from "./assessment.js";
+
+    const questionsContainer =
+      document.getElementById("questionsContainer");
+
+    const submitButton =
+      document.getElementById("submitButton");
+
+    const message =
+      document.getElementById("message");
+
+    const progressText =
+      document.getElementById("progressText");
+
+    const progressFill =
+      document.getElementById("progressFill");
+
+    const resultsSection =
+      document.getElementById("results");
+
+    const answers = {};
+
+    // إنشاء الأسئلة وخيارات الإجابة
+
+    questions.forEach((question, index) => {
+
+      const card = document.createElement("section");
+      card.className = "question-card";
+
+      const heading = document.createElement("h3");
+
+      const number = document.createElement("span");
+      number.className = "question-number";
+      number.textContent = `${index + 1}.`;
+
+      heading.appendChild(number);
+      heading.appendChild(
+        document.createTextNode(question.text)
+      );
+
+      const optionsContainer = document.createElement("div");
+      optionsContainer.className = "options";
+
+      answerOptions.forEach(option => {
+
+        const label = document.createElement("label");
+        label.className = "option";
+
+        const radio = document.createElement("input");
+        radio.type = "radio";
+        radio.name = `question-${question.id}`;
+        radio.value = option.value;
+
+        radio.addEventListener("change", () => {
+
+          answers[question.id] = Number(option.value);
+
+          updateProgress();
+
+        });
+
+        const optionText = document.createElement("span");
+        optionText.textContent = option.label;
+
+        label.appendChild(radio);
+        label.appendChild(optionText);
+
+        optionsContainer.appendChild(label);
+
+      });
+
+      card.appendChild(heading);
+      card.appendChild(optionsContainer);
+
+      questionsContainer.appendChild(card);
+
+    });
+
+    // تحديث تقدم الإجابة
+
+    function updateProgress() {
+
+      const answeredCount = Object.keys(answers).length;
+
+      const percentage =
+        (answeredCount / questions.length) * 100;
+
+      progressText.textContent =
+        `${answeredCount} من ${questions.length}`;
+
+      progressFill.style.width = `${percentage}%`;
+
+      submitButton.disabled =
+        answeredCount !== questions.length;
+
+      message.textContent =
+        answeredCount === questions.length
+          ? "اكتملت جميع الإجابات. يمكنك الآن عرض نتائجك."
+          : `تبقّى ${questions.length - answeredCount} سؤالًا دون إجابة.`;
+
+    }
+
+    // عرض النتائج
+
+    submitButton.addEventListener("click", () => {
+
+      try {
+
+        const results = calculateResults(answers);
+
+        const topContainer =
+          document.getElementById("topInterests");
+
+        const scoresContainer =
+          document.getElementById("allScores");
+
+        topContainer.innerHTML = "";
+        scoresContainer.innerHTML = "";
+
+        // إنشاء بطاقات الميول القابلة للقلب
+
+        results.topInterests.forEach(interest => {
+
+          const card = document.createElement("button");
+
+          card.type = "button";
+          card.className = "flip-card";
+
+          card.setAttribute("aria-pressed", "false");
+
+          card.setAttribute(
+            "aria-label",
+            `بطاقة ${interest.name}. اضغطي لقلبها`
+          );
+
+          const inner = document.createElement("div");
+          inner.className = "flip-inner";
+
+          // الوجه الأمامي
+
+          const front = document.createElement("div");
+          front.className = "flip-face flip-front";
+
+          const code = document.createElement("strong");
+          code.textContent = interest.code;
+
+          const name = document.createElement("span");
+          name.textContent = interest.name;
+
+          const hint = document.createElement("small");
+          hint.textContent = "اضغطي لاكتشاف درجتك";
+
+          front.appendChild(code);
+          front.appendChild(name);
+          front.appendChild(hint);
+
+          // الوجه الخلفي
+
+          const back = document.createElement("div");
+          back.className = "flip-face flip-back";
+
+          const score = document.createElement("strong");
+          score.textContent = `${interest.score} / 20`;
+
+          const position =
+            results.rankedInterests.findIndex(
+              item => item.score === interest.score
+            ) + 1;
+
+          const rank = document.createElement("span");
+          rank.textContent = `المركز ${position}`;
+
+          const backHint = document.createElement("small");
+          backHint.textContent = "اضغطي للعودة";
+
+          back.appendChild(score);
+          back.appendChild(rank);
+          back.appendChild(backHint);
+
+          inner.appendChild(front);
+          inner.appendChild(back);
+
+          card.appendChild(inner);
+
+          // قلب البطاقة عند النقر أو اللمس
+
+          card.addEventListener("click", () => {
+
+            const isFlipped =
+              card.classList.toggle("flipped");
+
+            card.setAttribute(
+              "aria-pressed",
+              String(isFlipped)
+            );
+
+          });
+
+          topContainer.appendChild(card);
+
+        });
+
+        // عرض درجات الأنواع الستة
+
+        results.rankedInterests.forEach(interest => {
+
+          const row = document.createElement("div");
+          row.className = "score-row";
+
+          const heading = document.createElement("div");
+          heading.className = "score-heading";
+
+          const name = document.createElement("span");
+
+          name.textContent =
+            `${interest.name} (${interest.code})`;
+
+          const score = document.createElement("strong");
+          score.textContent = `${interest.score} / 20`;
+
+          heading.appendChild(name);
+          heading.appendChild(score);
+
+          const track = document.createElement("div");
+          track.className = "score-track";
+
+          const fill = document.createElement("div");
+          fill.className = "score-fill";
+
+          fill.style.width =
+            `${(interest.score / 20) * 100}%`;
+
+          track.appendChild(fill);
+
+          row.appendChild(heading);
+          row.appendChild(track);
+
+          scoresContainer.appendChild(row);
+
+        });
+
+        resultsSection.classList.remove("hidden");
+
+        resultsSection.scrollIntoView({
+          behavior: "smooth"
+        });
+
+        submitButton.disabled = true;
+        message.textContent = "";
+
+      } catch (error) {
+
+        message.textContent = error.message;
+
+      }
+
+    });
+
+    // إعادة الاستبيان
+
+    document.getElementById("restartButton")
+      .addEventListener("click", () => {
+
+        Object.keys(answers).forEach(
+          key => delete answers[key]
+        );
+
+        document.querySelectorAll('input[type="radio"]')
+          .forEach(radio => {
+            radio.checked = false;
+          });
+
+        resultsSection.classList.add("hidden");
+
+        submitButton.disabled = true;
+
+        updateProgress();
+
+        window.scrollTo({
+          top: 0,
+          behavior: "smooth"
+        });
+
+      });
+
+    updateProgress();
+
+  </script>
+
+</body>
+</html>

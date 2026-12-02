@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>بوصلة - اكتشف مسارك</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+<main class="app-shell">
+
+  <!-- 1. Splash Screen -->
+  <section id="screen-splash" class="screen active">
+    <div class="splash-content">
+      <div class="logo-wrapper">
+        <img
+          src="assets/logo.png"
+          alt="شعار بوصلة"
+          class="app-logo"
+          onerror="this.style.display='none'; document.getElementById('fallback-logo').style.display='flex';"
+        >
+
+        <div id="fallback-logo" class="fallback-logo" style="display: none;">
+          <svg viewBox="0 0 64 64" width="54" height="54" fill="none">
+            <circle cx="32" cy="32" r="28" stroke="currentColor" stroke-width="3.5"/>
+            <polygon points="32,14 40,32 32,50 24,32" fill="currentColor" opacity="0.2"/>
+            <polygon points="32,14 38,32 32,32" fill="currentColor"/>
+            <polygon points="32,50 26,32 32,32" fill="#10b981"/>
+            <circle cx="32" cy="32" r="3.5" fill="#ffffff"/>
+          </svg>
+        </div>
+      </div>
+
+      <h1 class="brand-title">بوصلة</h1>
+      <p class="brand-subtitle">اكتشف مسارك</p>
+
+      <blockquote class="brand-quote">
+        «ليس عليك أن تعرف طريقك الآن، يكفي أن تبدأ اكتشافه»
+      </blockquote>
+    </div>
+
+    <div class="bottom-action">
+      <button class="btn btn-primary" onclick="BawsalaUI.navigateTo('screen-login')">
+        ابدأ رحلتك الآن
+      </button>
+    </div>
+  </section>
+
+
+  <!-- 2. Login Screen -->
+  <section id="screen-login" class="screen">
+    <div class="screen-header">
+      <button class="icon-btn" onclick="BawsalaUI.navigateTo('screen-splash')" aria-label="رجوع">→</button>
+      <span class="header-step">تسجيل الدخول</span>
+    </div>
+
+    <div class="screen-body">
+      <div class="welcome-block">
+        <h2>أهلاً بك في بوصلة</h2>
+        <p>سجّل بياناتك لحفظ تقدمك واستعراض نتائجك وتوصياتك</p>
+      </div>
+
+      <form id="login-form" class="form-stack">
+        <div class="input-group">
+          <label for="user-name">الاسم الكامل</label>
+          <input
+            type="text"
+            id="user-name"
+            placeholder="أدخل اسمك الأول واسم الأب"
+            required
+          />
+        </div>
+
+        <div class="input-group">
+          <label for="user-stage">المرحلة الدراسية</label>
+          <select id="user-stage" required>
+            <option value="" disabled selected>اختر مرحلتك الحالية</option>
+            <option value="highschool">طالب/طالبة ثانوية</option>
+            <option value="university">طالب/طالبة جامعية</option>
+          </select>
+        </div>
+
+        <div class="input-group">
+          <label for="user-email">البريد الإلكتروني</label>
+          <input
+            type="email"
+            id="user-email"
+            placeholder="name@example.com"
+            required
+          />
+        </div>
+
+        <button type="submit" class="btn btn-primary">
+          متابعة إلى الرئيسية
+        </button>
+      </form>
+    </div>
+  </section>
+
+
+  <!-- 3. Home Screen -->
+  <section id="screen-home" class="screen">
+    <header class="top-bar">
+      <div class="user-greeting">
+        <span class="greeting-label">مرحبًا بك</span>
+        <h2 id="display-username">مستكشف المسار</h2>
+      </div>
+
+      <button
+        class="badge-btn"
+        onclick="BawsalaUI.navigateTo('screen-login')"
+        title="تغيير الحساب"
+      >
+        تغيير الحساب
+      </button>
+    </header>
+
+    <div class="screen-body">
+      <div class="hero-card">
+        <span class="pill-tag">مقياس الميول والتفكير</span>
+
+        <h3>اكتشف التخصص الجامعي الأنسب لشخصيتك</h3>
+
+        <p>
+          أجب عن الأسئلة التحليلية بدقة ليقوم النظام بتحليل نمط تفكيرك
+          وترشيح المسارات الأنسب لك.
+        </p>
+
+        <button class="btn btn-light" id="btn-start-quiz">
+          بدء الاختبار التحليلي
+        </button>
+      </div>
+
+      <div class="section-label">الأدوات والخدمات</div>
+
+      <div class="cards-grid">
+        <div class="nav-card" id="card-view-results">
+          <div class="card-icon teal"></div>
+
+          <div class="card-info">
+            <h4>نتائجي وتخصصاتي</h4>
+            <p>عرض التحليل والتخصصات المقترحة</p>
+          </div>
+        </div>
+
+        <div class="nav-card" onclick="BawsalaUI.navigateTo('screen-chat')">
+          <div class="card-icon navy"></div>
+
+          <div class="card-info">
+            <h4>مستشار بوصلة الذكي</h4>
+            <p>ناقش نتائجك واستفسر عن التخصصات</p>
+          </div>
+        </div>
+      </div>
+
+      <div id="integration-status-banner" class="status-banner"></div>
+    </div>
+  </section>
+
+
+  <!-- 4. Quiz Screen -->
+  <section id="screen-quiz" class="screen">
+    <div class="screen-header">
+      <button
+        class="icon-btn"
+        onclick="BawsalaUI.navigateTo('screen-home')"
+        aria-label="العودة إلى الصفحة الرئيسية"
+        title="الرئيسية"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          width="21"
+          height="21"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="m3 10 9-7 9 7"/>
+          <path d="M5 9.5V21h14V9.5"/>
+          <path d="M9 21v-7h6v7"/>
+        </svg>
+      </button>
+
+      <div class="progress-wrapper">
+        <div class="progress-meta">
+          <span id="question-counter">السؤال 0 من 30</span>
+          <span id="progress-percent">0%</span>
+        </div>
+
+        <div class="progress-track">
+          <div id="progress-fill" class="progress-fill" style="width: 0%;"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="screen-body">
+      <div id="quiz-empty-state" class="empty-state">
+        <div class="empty-icon"></div>
+        <h3>لم يتم تحميل الأسئلة بعد</h3>
+        <p>
+          هذه الشاشة جاهزة لاستقبال مصفوفة الأسئلة تلقائيًا
+          من ملف العضوة المسؤولة عن الأسئلة والتحليل.
+        </p>
+      </div>
+
+      <div id="quiz-active-container" class="quiz-container" style="display: none;">
+        <span id="question-category" class="pill-tag soft">محور التحليل</span>
+        <h3 id="question-text" class="question-title"></h3>
+        <div id="options-list" class="options-list"></div>
+      </div>
+    </div>
+
+    <div id="quiz-footer" class="bottom-nav-actions" style="display: none;">
+      <button id="btn-prev-q" class="btn btn-outline" disabled>السابق</button>
+      <button id="btn-next-q" class="btn btn-primary" disabled>التالي</button>
+    </div>
+  </section>
+
+
+  <!-- 5. Results Screen -->
+  <section id="screen-results" class="screen">
+    <div class="screen-header">
+      <button
+        class="icon-btn"
+        onclick="BawsalaUI.navigateTo('screen-home')"
+        aria-label="الرئيسية"
+      >
+        →
+      </button>
+
+      <span class="header-step">تحليل النتائج</span>
+    </div>
+
+    <div class="screen-body">
+      <div id="results-empty-state" class="empty-state">
+        <div class="empty-icon"></div>
+
+        <h3>لا توجد نتائج معروضة حاليًا</h3>
+
+        <p>
+          أكمل الأسئلة التحليلية أولًا لعرض النتائج والتخصصات المرشحة من النظام.
+        </p>
+
+        <button class="btn btn-primary" onclick="BawsalaUI.navigateTo('screen-quiz')">
+          الانتقال للأسئلة
+        </button>
+      </div>
+
+      <div id="results-active-container" style="display: none;">
+        <div class="result-summary-card">
+          <span class="pill-tag">نمط تفكيرك الغالب</span>
+          <h2 id="result-profile-title">—</h2>
+          <p id="result-profile-desc">—</p>
+        </div>
+
+        <div class="section-label">مؤشرات الميول</div>
+        <div id="traits-container" class="traits-box"></div>
+
+        <div class="section-label">التخصصات المقترحة لك</div>
+        <div id="majors-container" class="majors-list"></div>
+      </div>
+    </div>
+
+    
+<div id="results-footer" class="bottom-action" style="display: none;">
+  <button
+    class="btn btn-primary"
+    onclick="BawsalaUI.navigateTo('screen-chat')"
+  >
+    ناقش نتائجك مع وكيل الذكاء الاصطناعي
+  </button>
+
+  <button
+    class="btn btn-secondary"
+    id="btn-restart-assessment"
+  >
+    إعادة الاختبار
+  </button>
+</div>
+
+  </section>
+
+
+  <!-- 6. AI Agent Chat -->
+  <section id="screen-chat" class="screen">
+    <div class="screen-header chat-header">
+      <button
+        class="icon-btn"
+        onclick="BawsalaUI.navigateTo('screen-home')"
+        aria-label="رجوع"
+      >
+        →
+      </button>
+
+      <div class="agent-meta">
+        <h3>مستشار بوصلة الذكي</h3>
+        <span class="agent-status">متصل. مستعد لمناقشة مسارك</span>
+      </div>
+    </div>
+
+    <div id="chat-messages" class="chat-body">
+      <div class="message agent">
+        <div class="bubble">
+          أهلاً بك! أنا مستشارك الذكي في أي تخصص مقترح،
+          وطبيعة دراسته، أو كيف يتوافق مع نتائجك.
+          <strong>بوصلة</strong>
+        </div>
+      </div>
+    </div>
+
+    <form id="chat-form" class="chat-input-bar">
+      <input
+        type="text"
+        id="chat-input"
+        placeholder="اكتب سؤالك هنا..."
+        autocomplete="off"
+        required
+      />
+
+      <button type="submit" class="send-btn" aria-label="إرسال">
+        ➤
+      </button>
+    </form>
+  </section>
+
+</main>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
