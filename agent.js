@@ -1,8 +1,8 @@
-
 export async function sendMessage({
   message,
   studentData = {},
-  conversationHistory = []
+  conversationHistory = [],
+  onChunk = null
 }) {
   if (!message || !message.trim()) {
     throw new Error("Message cannot be empty.");
@@ -13,7 +13,8 @@ export async function sendMessage({
       method: "POST",
 
       headers: {
-        "Content-Type": "application/json"
+        "Content-Type": "application/json",
+        "Accept": "text/event-stream"
       },
 
       body: JSON.stringify({
@@ -23,17 +24,135 @@ export async function sendMessage({
       })
     });
 
+    // معالجة أخطاء الخادم قبل بدء البث
     if (!response.ok) {
-      throw new Error(`Server error: ${response.status}`);
+      let errorMessage = `Server error: ${response.status}`;
+
+      try {
+        const data = await response.json();
+        errorMessage = data.error || errorMessage;
+      } catch {
+        // الاحتفاظ برسالة الخطأ الافتراضية
+      }
+
+      throw new Error(errorMessage);
     }
 
-    const data = await response.json();
-
-    if (!data.reply) {
-      throw new Error("Invalid response from server.");
+    if (!response.body) {
+      throw new Error("Streaming is not supported by this response.");
     }
 
-    return data.reply;
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder();
+
+    let buffer = "";
+    let currentEvent = "";
+    let completeReply = "";
+    let provider = null;
+    let finished = false;
+
+    function processEvent() {
+      const lines = buffer.split("\n");
+
+      buffer = lines.pop() || "";
+
+      for (const line of lines) {
+        const trimmed = line.trim();
+
+        if (!trimmed) {
+          currentEvent = "";
+          continue;
+        }
+
+        if (trimmed.startsWith("event:")) {
+          currentEvent = trimmed.slice(6).trim();
+          continue;
+        }
+
+        if (!trimmed.startsWith("data:")) {
+          continue;
+        }
+
+        const rawData = trimmed.slice(5).trim();
+
+        if (!rawData) continue;
+
+        let data;
+
+        try {
+          data = JSON.parse(rawData);
+        } catch {
+          continue;
+        }
+
+        if (currentEvent === "start") {
+          provider = data.provider || null;
+        }
+
+        else if (currentEvent === "chunk") {
+          const text = data.text || "";
+
+          if (text) {
+            completeReply += text;
+
+            if (typeof onChunk === "function") {
+              onChunk(text);
+            }
+          }
+        }
+
+        else if (currentEvent === "done") {
+          finished = true;
+
+          if (typeof data.reply === "string") {
+            completeReply = data.reply;
+          }
+
+          provider = data.provider || provider;
+        }
+
+        else if (currentEvent === "stream_error") {
+          throw new Error(
+            data.error || "Streaming response failed."
+          );
+        }
+      }
+    }
+
+    try {
+      while (true) {
+        const { done, value } = await reader.read();
+
+        if (done) break;
+
+        buffer += decoder.decode(value, {
+          stream: true
+        });
+
+        processEvent();
+      }
+
+      buffer += decoder.decode();
+
+      // معالجة البيانات المتبقية
+      if (buffer.trim()) {
+        buffer += "\n\n";
+        processEvent();
+      }
+
+    } finally {
+      reader.releaseLock();
+    }
+
+    if (!finished || !completeReply.trim()) {
+      throw new Error("Incomplete response from AI provider.");
+    }
+
+    return {
+      success: true,
+      reply: completeReply,
+      provider
+    };
 
   } catch (error) {
     console.error("Bosla Agent Error:", error);
