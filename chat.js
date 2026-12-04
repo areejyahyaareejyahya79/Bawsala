@@ -2,8 +2,13 @@ import { sendMessage } from "./agent.js";
 
 let conversationHistory = [];
 
-// إرسال رسالة جديدة
-export async function sendChatMessage(message, studentData = {}) {
+
+// إرسال رسالة جديدة مع استقبال الرد تدريجيًا
+export async function sendChatMessage(
+  message,
+  studentData = {},
+  onChunk = null
+) {
   if (!message || !message.trim()) {
     return {
       success: false,
@@ -14,26 +19,37 @@ export async function sendChatMessage(message, studentData = {}) {
   const cleanMessage = message.trim();
   const historyIndex = conversationHistory.length;
 
+  let streamedReply = "";
+
   conversationHistory.push({
     role: "user",
     content: cleanMessage
   });
 
   try {
-    const reply = await sendMessage({
+    const result = await sendMessage({
       message: cleanMessage,
       studentData,
-      conversationHistory
+      conversationHistory,
+
+      onChunk: chunk => {
+        streamedReply += chunk;
+
+        if (typeof onChunk === "function") {
+          onChunk(chunk);
+        }
+      }
     });
 
     conversationHistory.push({
       role: "assistant",
-      content: reply
+      content: result.reply
     });
 
     return {
       success: true,
-      reply,
+      reply: result.reply,
+      provider: result.provider,
       historyIndex
     };
 
@@ -54,7 +70,8 @@ export async function sendChatMessage(message, studentData = {}) {
 export async function editChatMessage(
   historyIndex,
   newMessage,
-  studentData = {}
+  studentData = {},
+  onChunk = null
 ) {
   if (
     !Number.isInteger(historyIndex) ||
@@ -76,39 +93,36 @@ export async function editChatMessage(
   }
 
   const cleanMessage = newMessage.trim();
-
-  // الاحتفاظ بنسخة من السجل لاستعادتها عند فشل الإرسال
   const previousHistory = [...conversationHistory];
 
-  // حذف الرسالة القديمة وكل الرسائل التي تليها
   conversationHistory.splice(historyIndex);
 
-  // إضافة الرسالة المعدّلة
   conversationHistory.push({
     role: "user",
     content: cleanMessage
   });
 
   try {
-    const reply = await sendMessage({
+    const result = await sendMessage({
       message: cleanMessage,
       studentData,
-      conversationHistory
+      conversationHistory,
+      onChunk
     });
 
     conversationHistory.push({
       role: "assistant",
-      content: reply
+      content: result.reply
     });
 
     return {
       success: true,
-      reply,
+      reply: result.reply,
+      provider: result.provider,
       historyIndex
     };
 
   } catch (error) {
-    // استعادة المحادثة السابقة إذا فشل الإرسال
     conversationHistory = previousHistory;
 
     console.error("Edit Message Error:", error);
