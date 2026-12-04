@@ -60,14 +60,15 @@ const BawsalaUI = (() => {
       throw new Error("لا توجد أسئلة متاحة.");
     }
 
-   state.questions = [...questionsArray];
+    state.questions = [...questionsArray];
 
-for (let i = state.questions.length - 1; i > 0; i--) {
-  const j = Math.floor(Math.random() * (i + 1));
+    for (let i = state.questions.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
 
-  [state.questions[i], state.questions[j]] =
-    [state.questions[j], state.questions[i]];
-}
+      [state.questions[i], state.questions[j]] =
+        [state.questions[j], state.questions[i]];
+    }
+
     state.currentIndex = 0;
     state.userAnswers = {};
 
@@ -81,75 +82,74 @@ for (let i = state.questions.length - 1; i > 0; i--) {
 
   // 3. عرض السؤال الحالي
 
-  
-function renderCurrentQuestion() {
-  const total = state.questions.length;
-  const question = state.questions[state.currentIndex];
+  function renderCurrentQuestion() {
+    const total = state.questions.length;
+    const question = state.questions[state.currentIndex];
 
-  if (!question) return;
+    if (!question) return;
 
-  const percent = Math.round(
-    ((state.currentIndex + 1) / total) * 100
-  );
+    const percent = Math.round(
+      ((state.currentIndex + 1) / total) * 100
+    );
 
-  document.getElementById("question-counter").textContent =
-    `السؤال ${state.currentIndex + 1} من ${total}`;
+    document.getElementById("question-counter").textContent =
+      `السؤال ${state.currentIndex + 1} من ${total}`;
 
-  document.getElementById("progress-percent").textContent =
-    `${percent}%`;
+    document.getElementById("progress-percent").textContent =
+      `${percent}%`;
 
-  document.getElementById("progress-fill").style.width =
-    `${percent}%`;
+    document.getElementById("progress-fill").style.width =
+      `${percent}%`;
 
-  document.getElementById("question-category").textContent =
-    interestTypes[question.type] || "تحليل الميول";
+    document.getElementById("question-category").textContent =
+      interestTypes[question.type] || "تحليل الميول";
 
-  document.getElementById("question-text").textContent =
-    question.text;
+    document.getElementById("question-text").textContent =
+      question.text;
 
-  // الانتقال تلقائيًا إلى السؤال الحالي
-  document.getElementById("question-text").scrollIntoView({
-    behavior: "smooth",
-    block: "center"
-  });
-
-  const optionsList = document.getElementById("options-list");
-
-  optionsList.innerHTML = "";
-
-  answerOptions.forEach(option => {
-    const button = document.createElement("button");
-
-    button.type = "button";
-    button.className = "option-item";
-    button.textContent = option.label;
-
-    if (state.userAnswers[question.id] === option.value) {
-      button.classList.add("selected");
-    }
-
-    button.addEventListener("click", () => {
-      state.userAnswers[question.id] = option.value;
-      renderCurrentQuestion();
+    document.getElementById("question-text").scrollIntoView({
+      behavior: "smooth",
+      block: "center"
     });
 
-    optionsList.appendChild(button);
-  });
+    const optionsList = document.getElementById("options-list");
 
-  const previousButton = document.getElementById("btn-prev-q");
+    optionsList.innerHTML = "";
 
-  previousButton.disabled = state.currentIndex === 0;
+    answerOptions.forEach(option => {
+      const button = document.createElement("button");
 
-  const nextButton = document.getElementById("btn-next-q");
+      button.type = "button";
+      button.className = "option-item";
+      button.textContent = option.label;
 
-  nextButton.disabled =
-    state.userAnswers[question.id] === undefined;
+      if (state.userAnswers[question.id] === option.value) {
+        button.classList.add("selected");
+      }
 
-  nextButton.textContent =
-    state.currentIndex === total - 1
-      ? "إرسال التحليل"
-      : "التالي";
-}
+      button.addEventListener("click", () => {
+        state.userAnswers[question.id] = option.value;
+        renderCurrentQuestion();
+      });
+
+      optionsList.appendChild(button);
+    });
+
+    const previousButton = document.getElementById("btn-prev-q");
+
+    previousButton.disabled = state.currentIndex === 0;
+
+    const nextButton = document.getElementById("btn-next-q");
+
+    nextButton.disabled =
+      state.userAnswers[question.id] === undefined;
+
+    nextButton.textContent =
+      state.currentIndex === total - 1
+        ? "إرسال التحليل"
+        : "التالي";
+  }
+
 
   // 4. عرض درجات الميول الستة بترتيب تنازلي
 
@@ -506,7 +506,6 @@ function renderCurrentQuestion() {
 
     bubble.appendChild(copyButton);
 
-    // زر التعديل يظهر في رسائل الطالب فقط
     if (sender === "user") {
       const editButton = document.createElement("button");
 
@@ -541,14 +540,12 @@ function renderCurrentQuestion() {
 
     const chatBox = document.getElementById("chat-messages");
 
-    // تحديث نص الرسالة
     const messageText = messageElement.querySelector(".message-text");
 
     if (messageText) {
       messageText.textContent = newText;
     }
 
-    // إزالة الرسائل التي جاءت بعد الرسالة المعدّلة
     let nextMessage = messageElement.nextElementSibling;
 
     while (nextMessage) {
@@ -641,7 +638,7 @@ function renderCurrentQuestion() {
   }
 
 
-  // 19. إرسال رسالة جديدة أو رسالة معدّلة
+  // 19. إرسال رسالة جديدة أو رسالة معدّلة مع البث التدريجي
 
   async function handleChatSubmit(event) {
     event.preventDefault();
@@ -665,10 +662,17 @@ function renderCurrentQuestion() {
 
     showTypingIndicator();
 
+    // عنصر الرد الذي ستصل إليه أجزاء الإجابة تدريجيًا
+    let streamingMessageElement = null;
+
     try {
       let result;
 
       if (isEditing) {
+
+        // مسار تعديل الرسالة
+        // نحافظ على آلية التعديل الحالية دون تغيير ترتيب الرسائل أثناء البث
+
         result = await editChatMessage(
           editedIndex,
           message,
@@ -680,7 +684,6 @@ function renderCurrentQuestion() {
         if (result.success) {
           updateEditedMessage(editedElement, message);
 
-          // إعادة إسناد رقم الرسالة بعد التعديل
           if (editedElement) {
             editedElement.dataset.historyIndex = result.historyIndex;
           }
@@ -695,18 +698,48 @@ function renderCurrentQuestion() {
         }
 
       } else {
+
+        // مسار الرسالة الجديدة
+
         const userMessageElement = appendChatMessage("user", message);
 
-        // نقل رسالة الطالب قبل مؤشر الانتظار
         const chatBox = document.getElementById("chat-messages");
-        chatBox.insertBefore(
-          userMessageElement,
-          document.getElementById("agent-typing-indicator")
+        const typingIndicator = document.getElementById(
+          "agent-typing-indicator"
         );
+
+        if (typingIndicator) {
+          chatBox.insertBefore(userMessageElement, typingIndicator);
+        }
+
+        // استقبال أجزاء الرد فور وصولها من الخادم
+        const handleIncomingChunk = chunk => {
+          if (!chunk) return;
+
+          // عند وصول أول جزء، نزيل مؤشر الكتابة وننشئ فقاعة الرد
+          if (!streamingMessageElement) {
+            removeTypingIndicator();
+
+            streamingMessageElement = appendChatMessage(
+              "assistant",
+              ""
+            );
+          }
+
+          const messageText =
+            streamingMessageElement.querySelector(".message-text");
+
+          if (messageText) {
+            messageText.textContent += chunk;
+          }
+
+          chatBox.scrollTop = chatBox.scrollHeight;
+        };
 
         result = await sendChatMessage(
           message,
-          getChatStudentData()
+          getChatStudentData(),
+          handleIncomingChunk
         );
 
         removeTypingIndicator();
@@ -714,9 +747,26 @@ function renderCurrentQuestion() {
         if (result.success) {
           userMessageElement.dataset.historyIndex = result.historyIndex;
 
-          appendChatMessage("assistant", result.reply);
+          // تثبيت النص النهائي كما أعاده الخادم
+          if (streamingMessageElement) {
+            const messageText =
+              streamingMessageElement.querySelector(".message-text");
+
+            if (messageText) {
+              messageText.textContent = result.reply;
+            }
+          } else {
+            // احتياطًا إذا لم يصل أي جزء من الرد
+            appendChatMessage("assistant", result.reply);
+          }
 
         } else {
+          // لا نعرض إجابة جزئية على أنها إجابة مكتملة
+          if (streamingMessageElement) {
+            streamingMessageElement.remove();
+            streamingMessageElement = null;
+          }
+
           appendChatMessage(
             "assistant",
             result.reply || "تعذر الاتصال بمرشد بوصلة. يرجى المحاولة مرة أخرى."
@@ -728,6 +778,11 @@ function renderCurrentQuestion() {
       console.error("Chat Error:", error);
 
       removeTypingIndicator();
+
+      if (streamingMessageElement) {
+        streamingMessageElement.remove();
+        streamingMessageElement = null;
+      }
 
       appendChatMessage(
         "assistant",
@@ -793,13 +848,18 @@ function renderCurrentQuestion() {
       navigateTo("screen-quiz");
     });
 
-document.getElementById("btn-restart-assessment").addEventListener("click", () => {
 
-  setQuestions(questions);
+    // إعادة الاختبار
 
-  navigateTo("screen-quiz");
+    document.getElementById("btn-restart-assessment").addEventListener("click", () => {
 
-});
+      setQuestions(questions);
+
+      navigateTo("screen-quiz");
+
+    });
+
+
     // عرض النتائج
 
     document.getElementById("card-view-results").addEventListener("click", () => {
